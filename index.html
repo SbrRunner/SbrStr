@@ -170,11 +170,15 @@ const EPS=[
 ["O Destino de Gyro Zeppeli","25","Gyro e Johnny finalmente encontram o cavalo zumbi que pode ser usado para curar a perna de Gyro. A origem misteriosa de Gyro Zeppeli e o motivo de sua participação na corrida são revelados. Nos dias atuais, uma nova surpresa aguarda a dupla."],
 ["Tusk","25","Gyro e Johnny são atacados por um inimigo misterioso que não pode ser visto e que parece responder diretamente ao Presidente dos Estados Unidos."],
 ["Tusk - Parte 2","26","Johnny desperta um novo estágio de seu poder (Tusk) ao compreender a verdade oculta por trás da corrida e a lenda das partes do “Cadáver Santo” (Holy Corpse). Impulsionado por uma nova determinação, ele usa sua habilidade para salvar Gyro, enquanto o Presidente Funny Valentine avança em seus próprios objetivos."],
-["Monstros Assustadores - Parte 1","25","Agentes do governo entram na corrida com um objetivo que não é o prêmio."],
-["Monstros Assustadores - Parte 2","25","Uma tempestade obriga os corredores a escolher entre atalho e segurança."],
-["Monstros Assustadores - Parte 3","24","O verdadeiro motivo da corrida começa a ser revelado aos poucos."],
+["Monstros Assustadores - Parte 1","25","No alto das Montanhas Rochosas, Johnny e Gyro descobrem um Diego ferido — junto com estranhas mudanças em seu corpo. Abrigando-se em uma vila próxima, eles logo enfrentam uma nova ameaça aterrorizante."],
+["Monstros Assustadores - Parte 2","25","Cara a cara com a carcaça do urso que se transformou em um T. Rex, Gyro usa o giro de suas bolas de aço para contorcer o corpo de Johnny para que ele caiba dentro de um portão de esgoto próximo. Em outro lugar, o dinossauro Diego Brando ouve Johnny e Gryo."],
+["Monstros Assustadores - Parte 3","25","A disputa contra o médico Dr. Ferdinand transforma a corrida em uma luta pela sobrevivência no episódio 11 de Steel Ball Run. Para salvar Gyro Zeppeli, Johnny Joestar aceita perder temporariamente o acesso ao braço do Cadáver do Santo e acaba se transformando em dinossauro."],
 ["A Última Curva","25","A reta final em Nova York decide quem leva o título e quem paga com o futuro."]];
-const STAGES=["Costa do Pacífico","Deserto Vermelho","Montanhas Rochosas","Planícies até Nova York"];
+const STAGES=[
+  {nome:"Primeiros 15.000 metros",eps:[1]},
+  {nome:"Travessia do Deserto do Arizona",eps:[2,3,4,5,6,7,8]},
+  {nome:"Desintegração das Montanhas Rochosas",eps:[9,10,11,12]}
+];
 const CAST=[
 ["Johnny Joestar","Ex-jóquei prodígio","J",12],["Gyro Zeppeli","Cavaleiro italiano","G",95],["Diego Brando","Jóquei rival","D",205],
 ["Lucy Steel","Organizadora da prova","L",330],["Funny Valentine","Presidente dos EUA","F",270],["Hot Pants","Agente em campo","H",155]];
@@ -239,11 +243,41 @@ function anime(){
   upd();ml.onclick=()=>{S.list=S.list.includes(1)?[]:[1];save();upd()};
   const tb=$("#tabs");
   const draw=()=>{
-    tb.innerHTML=STAGES.map((s,i)=>`<button aria-pressed="${tab==i+1}" data-t="${i+1}">Etapa ${i+1}</button>`).join("");
-    tb.querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
-    const a=(tab-1)*3;
-    $("#eps").innerHTML=`<p class="meta">${STAGES[tab-1]}</p>`+EPS.slice(a,a+3).map((e,k)=>{const i=a+k+1;return `<a class="ep" href="#assistir-${i}"><div class="n">${i}</div>${thumb(i,S.prog[i])}<div><h3>${e[0]}<span class="meta">${e[1]} min</span></h3><p>${e[2]}</p></div></a>`}).join("");
-  };draw();
+  tb.innerHTML=STAGES.map((s,i)=>`
+    <button aria-pressed="${tab==i+1}" data-t="${i+1}">
+      Etapa ${i+1}
+    </button>
+  `).join("");
+
+  tb.querySelectorAll("button").forEach(b=>
+    b.onclick=()=>{
+      tab=+b.dataset.t;
+      draw();
+    }
+  );
+
+  const etapa=STAGES[tab-1];
+
+  $("#eps").innerHTML=`
+    <p class="meta">${etapa.nome}</p>
+    ${etapa.eps.map(i=>{
+      const e=EPS[i-1];
+
+      return `
+        <a class="ep" href="#assistir-${i}">
+          <div class="n">${i}</div>
+          ${thumb(i,S.prog[i])}
+          <div>
+            <h3>${e[0]}<span class="meta">${e[1]} min</span></h3>
+            <p>${e[2]}</p>
+          </div>
+        </a>
+      `;
+    }).join("")}
+  `;
+};
+
+draw();
 }
 function elenco(){app.innerHTML=`<section><h2>Personagens</h2><div class="grid2">${CAST.map(p=>`<div class="box"><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join("")}</div></section>`}
 function lista(){app.innerHTML=`<section><h2>Minha lista</h2>`+(S.list.length?`<div class="row"><a class="card" href="#anime"><div class="th" style="--h:12">SBR</div><div class="cb"><b>Steel Ball Run</b><span>12 episódios</span></div></a></div>`:`<p class="meta">Sua lista está vazia. Abra o anime e toque em “Minha lista”.</p><a class="btn b1" href="#anime">Ver o anime</a>`)+`</section>`}
@@ -338,22 +372,35 @@ function quiz(){
   };show();
 }
 const doneCount=()=>EPS.filter((_,k)=>isDone(k+1)).length;
-const stagesDone=()=>[0,1,2,3].filter(s=>[1,2,3].every(j=>isDone(s*3+j))).length;
-const stageOk=s=>[1,2,3].every(j=>isDone(s*3+j));
+const stagesDone=()=>STAGES.filter(s=>
+  s.eps.every(i=>isDone(i))
+).length;
+
+const stageOk=s=>STAGES[s].eps.every(i=>isDone(i));
 const best=()=>(S.quiz&&S.quiz.best)||0;
 const ACH=[
  ["start","🐎","Na largada","Comece a assistir um episódio.",()=>(S.sec||0)>10||doneCount()>0||Object.keys(S.prog).length>0],
+
  ["ep1","🏁","Primeiro quilômetro","Termine o episódio 1.",()=>isDone(1)],
- ["st1","🌊","Etapa 1 completa","Termine os episódios 1 a 3.",()=>stageOk(0)],
- ["st2","🏜️","Etapa 2 completa","Termine os episódios 4 a 6.",()=>stageOk(1)],
- ["st3","⛰️","Etapa 3 completa","Termine os episódios 7 a 9.",()=>stageOk(2)],
- ["st4","🗽","Etapa 4 completa","Termine os episódios 10 a 12.",()=>stageOk(3)],
+
+ ["st1","🌊","Primeiros 15.000 metros","Termine o episódio 1.",()=>stageOk(0)],
+
+ ["st2","🏜️","Travessia do Deserto do Arizona","Termine os episódios 2 a 8.",()=>stageOk(1)],
+
+ ["st3","⛰️","Desintegração das Montanhas Rochosas","Termine os episódios 9 a 12.",()=>stageOk(2)],
+
  ["half","🌗","Meio caminho","Termine 6 episódios.",()=>doneCount()>=6],
+
  ["all","🏆","Linha de chegada","Termine os 12 episódios.",()=>doneCount()>=12],
+
  ["hour","⏱️","Uma hora na estrada","Assista 1 hora no total.",()=>(S.sec||0)>=3600],
+
  ["q8","🌀","Mestre da rotação","Acerte 8 ou mais no quiz.",()=>best()>=8],
+
  ["q10","💛","Perfeição dourada","Acerte as 10 perguntas do quiz.",()=>best()>=10],
- ["app","📲","App instalado","Abra o site como app instalado.",()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true]];
+
+ ["app","📲","App instalado","Abra o site como app instalado.",()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true]
+];
 function toast(m){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
 function checkAch(){
   if(!S.ach)return;
@@ -390,7 +437,7 @@ addEventListener("hashchange",route);route();
 <script>
 // ===== CONFIGURE AQUI =====
 const TRAILER_URL="https://youtu.be/wQFSXfxtsVo?si=R6cj34xB-LajAMcr";
-const NOVO_EP={data:"2026-11-27",ep:11,hora:""}; // data = dia em que o aviso aparece; hora ex.: "20h" (opcional)
+const NOVO_EP={data:"2026-12-04",ep:12,hora:""}; // data = dia em que o aviso aparece; hora ex.: "20h" (opcional)
 // ==========================
 (function(){
   const d=new Date(),hoje=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
