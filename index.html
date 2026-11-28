@@ -140,6 +140,21 @@ footer{padding:30px 4vw;color:var(--muted);font-size:.8rem;border-top:1px solid 
 .mdl h3{font:1.4rem Rye,serif;color:#e0a93a;margin-bottom:8px}
 .mdl p{margin:0 0 16px;font-size:.92rem}
 .mdl .btn{cursor:pointer;margin:0 4px 6px}
+
+/* Ajuste da largura das etapas */
+#etapas .wrap,
+section .wrap{
+  max-width:1400px;
+  width:100%;
+  margin:0 auto;
+}
+
+/* Melhor aproveitamento da tela */
+@media(min-width:1000px){
+  .grid2{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
 </style>
 </head>
 <body>
@@ -218,7 +233,7 @@ function home(){
     <p>Em 1890, a maior corrida de cavalos do mundo cruza os Estados Unidos de costa a costa. Johnny Joestar, paralítico, entra na prova atrás de um milagre.</p>
     <a class="btn b1" href="#assistir-${resume()[0]}">${resume()[1]}</a><a class="btn b2" href="#anime">Mais informações</a></div></div>
   ${(()=>{const l=Object.keys(S.prog).map(Number).filter(k=>EPS[k-1]&&S.prog[k]>.01&&S.prog[k]<.97).sort((a,b)=>(S.last[b]||0)-(S.last[a]||0));return l.length?`<section><h2>Continue assistindo</h2><div class="row">${l.map(k=>`<div class="cw">${epCard(k)}<button class="dots" aria-label="Opções do episódio ${k}">⋮</button><div class="menu" hidden><button data-mk="${k}">Marcar como assistido</button><button data-rm="${k}">Remover do histórico</button></div></div>`).join("")}</div></section>`:""})()}
-  <section><h2>Etapas da corrida</h2><div class="row">${STAGES.map((s,i)=>`<a class="card" href="#anime"><div class="th" style="--h:${hue(i*3+1)}">${i+1}</div><div class="cb"><b>Etapa ${i+1}</b><span>${s}</span></div></a>`).join("")}</div></section>
+  <section><h2>Etapas da corrida</h2><div class="row">${STAGES.map((s,i)=>`<a class="card" href="#anime"><div class="th" style="--h:${hue(i*3+1)}">${i+1}</div><div class="cb"><b>Etapa ${i+1}</b><span>${s.nome}</span></div></a>`).join("")}</div></section>
   <section><h2>Todos os episódios</h2><div class="row">${c.map(epCard).join("")}</div></section>
   <section><h2>Os corredores</h2><div class="row">${CAST.map(castCard).join("")}</div></section>`;
   app.querySelectorAll(".dots").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const m=b.nextElementSibling,was=m.hidden;closeMenus();m.hidden=!was});
@@ -242,7 +257,7 @@ function anime(){
   const ml=$("#ml"),upd=()=>ml.textContent=S.list.includes(1)?"✓ Na minha lista":"+ Minha lista";
   upd();ml.onclick=()=>{S.list=S.list.includes(1)?[]:[1];save();upd()};
   const tb=$("#tabs");
-  const draw=()=>{
+ const draw=()=>{
   tb.innerHTML=STAGES.map((s,i)=>`
     <button aria-pressed="${tab==i+1}" data-t="${i+1}">
       Etapa ${i+1}
@@ -260,6 +275,9 @@ function anime(){
 
   $("#eps").innerHTML=`
     <p class="meta">${etapa.nome}</p>
+    <p class="meta">
+      Episódios ${etapa.eps[0]}–${etapa.eps[etapa.eps.length-1]}
+    </p>
     ${etapa.eps.map(i=>{
       const e=EPS[i-1];
 
